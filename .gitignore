@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.pkl
+*.npy
+*.npz
+*.pt
+*.pth
+*.err
+*.out
+reproduced*/
+# Ignore controlled inputs/results; synthetic archives are already tracked by explicit add.
+*.csv
+*.csv.gz
+*.txt
+!requirements.txt
+!docs/source_manifest.csv
+!TAC_phase2B_temporal_validation/results_full/*.csv
+!TAC_Phase2C_architecture_validation/results_full/*.csv
+!TAC_Phase2D/benchmark/*.csv
+!TAC_Phase3B_Extension3/reproducibility/*.txt
+# Controlled data/results (including historical data)
+TAC_Phase3A*/results_full*/
+TAC_Phase3B*/results_full*/
+TAC_Phase3B*/results_audit/
+TAC_Phase3B*/Phase3B_Core_recovered_statistics/
+**/2 - Minute data/
+**/3 - Feature dataset/
+figures/*
+!figures/synthetic_architecture.pdf
+historical_diagnostics/results*/
