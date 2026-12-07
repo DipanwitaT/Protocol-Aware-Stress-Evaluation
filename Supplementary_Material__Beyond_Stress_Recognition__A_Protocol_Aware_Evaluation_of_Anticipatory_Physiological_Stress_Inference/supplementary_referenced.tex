@@ -1,0 +1,831 @@
+% Supplement body; use with IEEEtran and amsmath, amssymb, booktabs, graphicx.
+% Section numbering S1--S10 is set in the parent document.
+\section{Extended Experimental Setup}
+\label{sec:supp_s1}
+This supplement reports additional analyses of scheduled experimental transitions, not independently verified physiological stress onset. WESAD contains 15 participants and chest signals sampled at 700 Hz. SWELL-KW contains 25 participants and minute-level HR, RMSSD and SCL records. The landmark task distinguishes time pressure from interruption; the replay task predicts proximity to scheduled task transitions. These targets are not interchangeable.
+
+\subsection{Temporal features and validation}
+WESAD decisions occur every 5 s after a 160-s warm-up. Recent and reference windows span 30 and 120 s, separated by 10 s. The primary target is the interval $[30,60)$ s before the first scheduled stress transition. Additional intervals are $[15,30)$ and $[60,90)$ s. Restricted cohorts use retrospective eligibility, whereas full-timeline replay removes this restriction. EDA features include level change, slope, slope change and CUSUM. Acceleration is a behavioral control. Extended chest features include ECG-derived HR and RMSSD, respiratory rate and amplitude, temperature level and slope, and EMG amplitude summaries. Short-window RMSSD is exploratory. The extended feature pipeline uses causal filtering within windows; invalid windows are represented as missing.
+
+SWELL-KW landmarks use the first three, five or six minute positions of preceding rest periods. Physiological features include means, variability, slopes and changes; missingness controls use availability information. Replay uses trailing three-minute observations, with assumed availability lags of one or two minutes. The original aggregation intervals are not independently verified. All real-data predictors use participant-disjoint outer validation. Regularized logistic regression uses training-only median imputation, removal of all-missing features where implemented, and scaling. Extended replay uses three grouped inner folds for out-of-fold predictions, Platt calibration and threshold selection. Calibration and threshold selection reuse the same inner predictions in the transfer design. WESAD also examines disjoint fitting, calibration and threshold subsets (6/4/4 training participants).
+
+\subsection{Prediction tasks and interpretation}
+The WESAD target is $y_i(t)=\mathbb{I}\{h_l\leq T_i-t<h_u\}$, where $T_i$ is the scheduled transition and $t$ is the decision time. A positive decision is therefore not an independently observed stress response. The restricted cohort is a diagnostic population, whereas the full timeline evaluates all eligible decision times. SWELL-KW landmark classification predicts task identity, while replay predicts temporal proximity to a task transition. Their AUROCs must not be interpreted as estimates of the same outcome.
+
+\subsection{Reference predictors and metrics}
+Clock predictors use elapsed experimental time; protocol predictors may additionally use available condition information. Physiological predictors use physiological features alone, and combined predictors add these features to the specified reference. Acceleration and missingness controls examine alternative sources of predictive information. AUROC measures ranking discrimination, AP summarizes precision--recall performance, and BS measures squared probability error. For paired comparisons, $\Delta\mathrm{BS}=\mathrm{BS}_{\mathrm{reference}}-\mathrm{BS}_{\mathrm{augmented}}$; positive values favor augmentation. WESAD discrimination is participant-macro averaged and SWELL-KW discrimination is pooled across held-out predictions. Real-data logistic regression uses L2 regularization ($C=1$); extended replay calibration uses training-only grouped out-of-fold predictions. No held-out participant is used to fit preprocessing or select thresholds.
+
+\section{Controlled Simulation-Based Validation}
+\label{sec:supp_s2}
+The generator uses $C\sim\mathrm{Bernoulli}(0.5)$ and $Y=C$ with probability $q$, otherwise an independent Bernoulli target. The observation is $X_i(t)=Cr(t)+aYr(t)+b_i+\epsilon_i(t)$, with participant offset and autocorrelated noise. The temporal ramp is $r(t)=\min(1,\max(0,(t-30)/90))$. The temporal benchmark uses 20 episodes per participant, 120-s episodes, a 5-s grid, grouped five-fold outer and three-fold inner validation, and 20 seeds. Table~\ref{tab:supp_synthetic} reports the one-factor sensitivity configurations. Positive $\Delta$BS favors physiological augmentation; support is the empirical protocol overlap fraction.
+
+
+\begin{table*}[!t]\centering\caption{Temporal synthetic sensitivity (means across 20 seeds).}\label{tab:supp_synthetic}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrrrrr}\toprule
+n & q & a & $\rho$ & noise & h & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & support\\\midrule
+15 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.7120 & 0.7495 & 0.8087 & 0.0136 & 1.0000\\
+30 & 0.0000 & 0.0000 & 0.6000 & 1.0000 & 30 & 0.4827 & 0.4685 & 0.4761 & -0.0015 & 1.0000\\
+30 & 0.0000 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.4827 & 0.6718 & 0.6829 & 0.0264 & 1.0000\\
+30 & 0.2500 & 0.0000 & 0.6000 & 1.0000 & 30 & 0.5972 & 0.5174 & 0.6088 & -0.0012 & 1.0000\\
+30 & 0.2500 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.5972 & 0.7165 & 0.7241 & 0.0238 & 1.0000\\
+30 & 0.5000 & 0.0000 & 0.6000 & 1.0000 & 30 & 0.7302 & 0.5803 & 0.7446 & -0.0006 & 1.0000\\
+30 & 0.5000 & 0.2500 & 0.6000 & 1.0000 & 30 & 0.7302 & 0.6313 & 0.7581 & 0.0004 & 1.0000\\
+30 & 0.5000 & 0.5000 & 0.6000 & 1.0000 & 30 & 0.7302 & 0.6774 & 0.7794 & 0.0034 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.0000 & 1.0000 & 30 & 0.7302 & 0.7839 & 0.8286 & 0.0193 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.3000 & 1.0000 & 30 & 0.7302 & 0.7777 & 0.8261 & 0.0181 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 0.5000 & 30 & 0.7302 & 0.8699 & 0.8739 & 0.0433 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 15 & 0.7302 & 0.8141 & 0.8435 & 0.0263 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.7302 & 0.7592 & 0.8198 & 0.0152 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 60 & 0.7302 & 0.6306 & 0.7828 & 0.0036 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 90 & 0.7302 & 0.4821 & 0.7424 & -0.0007 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.6000 & 2.0000 & 30 & 0.7302 & 0.6415 & 0.7806 & 0.0037 & 1.0000\\
+30 & 0.5000 & 1.0000 & 0.9000 & 1.0000 & 30 & 0.7302 & 0.7408 & 0.8143 & 0.0129 & 1.0000\\
+30 & 0.5000 & 2.0000 & 0.6000 & 1.0000 & 30 & 0.7302 & 0.8805 & 0.8934 & 0.0552 & 1.0000\\
+30 & 0.7500 & 0.0000 & 0.6000 & 1.0000 & 30 & 0.8580 & 0.6339 & 0.8675 & -0.0004 & 1.0000\\
+30 & 0.7500 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.8580 & 0.7987 & 0.9121 & 0.0050 & 1.0000\\
+30 & 0.9000 & 0.0000 & 0.6000 & 1.0000 & 30 & 0.9395 & 0.6704 & 0.9465 & -0.0002 & 0.9897\\
+30 & 0.9000 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.9395 & 0.8253 & 0.9654 & 0.0009 & 0.9897\\
+30 & 1.0000 & 0.0000 & 0.6000 & 1.0000 & 30 & 1.0000 & 0.6907 & 1.0000 & -0.0001 & 0.0000\\
+30 & 1.0000 & 1.0000 & 0.6000 & 1.0000 & 30 & 1.0000 & 0.8408 & 1.0000 & -0.0003 & 0.0000\\
+60 & 0.5000 & 1.0000 & 0.6000 & 1.0000 & 30 & 0.7340 & 0.7638 & 0.8223 & 0.0170 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Interpretation of the sensitivity study}
+Here $q$ controls protocol dependence, $a$ controls the explicit target-related component, $\rho$ denotes temporal autocorrelation, and $h$ denotes the prediction horizon in seconds. When $q=0$, the target is independent of the protocol; when $q=1$, the protocol determines the target. At $q=1,a=0$, physiological-only AUROC is 0.6907 even though no explicit target-related component is present. At $q=0,a=1$, augmentation improves BS by 0.0264. These contrasting cases illustrate why discrimination alone cannot establish incremental physiological information. The sensitivity table varies participant count, noise, autocorrelation, signal strength and horizon; it is not a full factorial design. The results are conditional on the specified simulation generator.
+
+\section{Validation Across Learning Architectures}
+\label{sec:supp_s3}
+Six architectures are evaluated at six protocol-dependence settings and two target-related signal strengths, using 20 seeds per setting (1,440 replicates). The comparison uses matched causal input histories. Table~\ref{tab:supp_arch} reports mean discrimination and incremental Brier improvement. This benchmark tests the specified generator, not universal architectural limitations.
+
+Tables~\ref{tab:supp_arch}, \ref{tab:supp_arch1}, \ref{tab:supp_arch2}, \ref{tab:supp_arch3}, \ref{tab:supp_arch4}, and~\ref{tab:supp_arch5} present the CNN, logistic regression, LSTM, random forest, TSCL, and XGBoost results, respectively. Fig.~\ref{fig:supp_synthetic_architecture} summarizes selected configurations: positive mean incremental utility occurs across all six architectures when $q=0$ and $a=1$, but not when $q=1$.
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: cnn. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4833 & 0.4818 & 0.4822 & -0.0030 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4833 & 0.6722 & 0.6853 & 0.0273 & 0.8500 & 0.0000\\
+0.2500 & 0 & 0.5992 & 0.5191 & 0.6138 & -0.0033 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.5992 & 0.7227 & 0.7265 & 0.0246 & 0.8500 & 0.0000\\
+0.5000 & 0 & 0.7338 & 0.5814 & 0.7509 & -0.0026 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7338 & 0.7670 & 0.8190 & 0.0151 & 0.5000 & 0.0000\\
+0.7500 & 0 & 0.8612 & 0.6374 & 0.8702 & -0.0025 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8612 & 0.8073 & 0.9085 & 0.0031 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9427 & 0.6740 & 0.9482 & -0.0013 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9427 & 0.8337 & 0.9622 & -0.0005 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6941 & 1.0000 & -0.0000 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8491 & 1.0000 & -0.0002 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: lr. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch1}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4832 & 0.4741 & 0.4777 & -0.0039 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4832 & 0.6747 & 0.6882 & 0.0278 & 0.9500 & 0.0000\\
+0.2500 & 0 & 0.5972 & 0.5201 & 0.6153 & -0.0030 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.5972 & 0.7252 & 0.7302 & 0.0257 & 0.8500 & 0.0000\\
+0.5000 & 0 & 0.7303 & 0.5808 & 0.7487 & -0.0021 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7303 & 0.7699 & 0.8226 & 0.0163 & 0.5500 & 0.0000\\
+0.7500 & 0 & 0.8580 & 0.6386 & 0.8692 & -0.0013 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8580 & 0.8109 & 0.9127 & 0.0052 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9394 & 0.6749 & 0.9471 & -0.0004 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9394 & 0.8374 & 0.9647 & 0.0008 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6960 & 1.0000 & -0.0000 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8529 & 1.0000 & -0.0001 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: lstm. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch2}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4826 & 0.4697 & 0.4742 & -0.0013 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4826 & 0.6741 & 0.6847 & 0.0271 & 0.8500 & 0.0000\\
+0.2500 & 0 & 0.5993 & 0.5203 & 0.6120 & -0.0024 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.5993 & 0.7214 & 0.7262 & 0.0248 & 0.8500 & 0.0000\\
+0.5000 & 0 & 0.7329 & 0.5834 & 0.7497 & -0.0015 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7329 & 0.7655 & 0.8200 & 0.0151 & 0.5000 & 0.0000\\
+0.7500 & 0 & 0.8594 & 0.6373 & 0.8684 & -0.0013 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8594 & 0.8045 & 0.9095 & 0.0037 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9403 & 0.6735 & 0.9445 & -0.0004 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9403 & 0.8307 & 0.9598 & 0.0003 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6942 & 1.0000 & -0.0001 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8460 & 1.0000 & -0.0002 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: rf. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch3}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4822 & 0.4887 & 0.4897 & -0.0116 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4822 & 0.6493 & 0.6599 & 0.0193 & 0.4000 & 0.0000\\
+0.2500 & 0 & 0.5976 & 0.5151 & 0.6034 & -0.0116 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.5976 & 0.7048 & 0.7117 & 0.0188 & 0.4500 & 0.0000\\
+0.5000 & 0 & 0.7306 & 0.5604 & 0.7567 & -0.0076 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7306 & 0.7511 & 0.8079 & 0.0099 & 0.1500 & 0.0000\\
+0.7500 & 0 & 0.8583 & 0.6060 & 0.8725 & -0.0055 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8583 & 0.7919 & 0.9033 & 0.0009 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9396 & 0.6486 & 0.9508 & -0.0017 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9396 & 0.8225 & 0.9593 & -0.0005 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6706 & 1.0000 & -0.0000 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8377 & 1.0000 & -0.0000 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: tscl. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch4}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4847 & 0.4741 & 0.4791 & -0.0003 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4847 & 0.6684 & 0.6787 & 0.0225 & 0.9500 & 0.0000\\
+0.2500 & 0 & 0.6030 & 0.5157 & 0.6058 & -0.0085 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.6030 & 0.7138 & 0.7196 & 0.0181 & 0.6000 & 0.0000\\
+0.5000 & 0 & 0.7386 & 0.5785 & 0.7467 & -0.0279 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7386 & 0.7562 & 0.8020 & -0.0033 & 0.0000 & 0.0000\\
+0.7500 & 0 & 0.8650 & 0.6319 & 0.8715 & -0.0432 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8650 & 0.7965 & 0.9005 & -0.0296 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9448 & 0.6657 & 0.9487 & -0.0489 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9448 & 0.8227 & 0.9598 & -0.0448 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6864 & 0.9991 & -0.0514 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8381 & 0.9967 & -0.0526 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Architecture sensitivity: xgb. Positive and unsupported are archived replicate fractions.}\label{tab:supp_arch5}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrr}\toprule
+q & a & AUROC$_C$ & AUROC$_X$ & AUROC$_{CX}$ & $\Delta$BS & positive & unsupported\\\midrule
+0.0000 & 0 & 0.4831 & 0.4876 & 0.4875 & -0.0158 & 0.0000 & 0.0000\\
+0.0000 & 1 & 0.4831 & 0.6432 & 0.6507 & 0.0149 & 0.3000 & 0.0000\\
+0.2500 & 0 & 0.5972 & 0.5137 & 0.5882 & -0.0158 & 0.0000 & 0.0000\\
+0.2500 & 1 & 0.5972 & 0.7002 & 0.7065 & 0.0162 & 0.3000 & 0.0000\\
+0.5000 & 0 & 0.7303 & 0.5570 & 0.7514 & -0.0111 & 0.0000 & 0.0000\\
+0.5000 & 1 & 0.7303 & 0.7462 & 0.8048 & 0.0080 & 0.0000 & 0.0000\\
+0.7500 & 0 & 0.8580 & 0.5992 & 0.8726 & -0.0078 & 0.0000 & 0.0000\\
+0.7500 & 1 & 0.8580 & 0.7901 & 0.9007 & -0.0024 & 0.0000 & 0.0000\\
+0.9000 & 0 & 0.9394 & 0.6440 & 0.9491 & -0.0030 & 0.0000 & 0.1000\\
+0.9000 & 1 & 0.9394 & 0.8192 & 0.9586 & -0.0024 & 0.0000 & 0.1000\\
+1.0000 & 0 & 1.0000 & 0.6640 & 1.0000 & 0.0000 & 0.0000 & 1.0000\\
+1.0000 & 1 & 1.0000 & 0.8344 & 1.0000 & 0.0000 & 0.0000 & 1.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Interpretation across architectures}
+The six learners are logistic regression (LR), random forest (RF), extreme gradient boosting (XGB), convolutional neural network (CNN), long short-term memory (LSTM), and temporal self-supervised contrastive learning (TSCL). The matched input histories allow comparison under the same simulated information structure. All six show positive mean incremental BS at $q=0,a=1$, but none shows positive mean improvement at $q=1$. The archived positive and unsupported fractions are decision categories from the benchmark, not simply the fraction of strictly positive numerical differences. In particular, a small positive mean does not imply a supported improvement. The tables retain these archived categories; their exact implementation should be checked against the benchmark decision rules before interpreting them as significance rates.
+
+\section{Calibration and Threshold-Selection Sensitivity}
+\label{sec:supp_s4}
+The synthetic calibration benchmark contains 640 replicates across four architectures, four protocol settings, two signal strengths and 20 seeds. Fixed participant-disjoint and grouped out-of-fold transfer designs are evaluated with raw and Platt-calibrated probabilities. Table~\ref{tab:supp_cal} summarizes mean incremental Brier differences across the archived configurations. This is a descriptive aggregation, not a paired significance test. Independent reconstruction of the complete calibration pipeline remains outstanding.
+
+\begin{table*}[!t]\centering\caption{Synthetic calibration sensitivity aggregated across protocol and signal settings.}\label{tab:supp_cal}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}\toprule
+model & method & mean & std & count\\\midrule
+cnn & fixed\_platt & 0.003137 & 0.010777 & 160\\
+cnn & fixed\_raw & 0.004577 & 0.010264 & 160\\
+cnn & transfer\_platt & 0.004816 & 0.010606 & 160\\
+cnn & transfer\_raw & 0.004336 & 0.010904 & 160\\
+lr & fixed\_platt & 0.004436 & 0.010523 & 160\\
+lr & fixed\_raw & 0.004070 & 0.010686 & 160\\
+lr & transfer\_platt & 0.005170 & 0.010592 & 160\\
+lr & transfer\_raw & 0.004802 & 0.011065 & 160\\
+lstm & fixed\_platt & -0.002399 & 0.014932 & 160\\
+lstm & fixed\_raw & -0.004205 & 0.016006 & 160\\
+lstm & transfer\_platt & 0.004770 & 0.010174 & 160\\
+lstm & transfer\_raw & 0.004860 & 0.010391 & 160\\
+tscl & fixed\_platt & -0.014971 & 0.021668 & 160\\
+tscl & fixed\_raw & -0.059632 & 0.053211 & 160\\
+tscl & transfer\_platt & -0.004034 & 0.012852 & 160\\
+tscl & transfer\_raw & -0.025816 & 0.028408 & 160\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Calibration design and interpretation}
+The fixed design separates fitting, calibration and threshold-selection participants. The transfer design obtains grouped out-of-fold predictions within the outer training set, fits a Platt probability mapping and selects an operating threshold using those predictions. Raw denotes uncalibrated probabilities. Calibration may improve probability accuracy without improving ranking discrimination or event detection. The reported standard deviations describe variation across heterogeneous simulation settings and seeds, not confidence intervals for a common effect. The count of 160 per architecture and method includes multiple protocol and signal settings; methods reuse simulated replicates.
+
+\section{Extended WESAD Evaluation}
+\label{sec:supp_s5}
+The full timeline contains 16,902 decisions and 15 scheduled events. Participant-macro discrimination and Brier scores are reported separately for raw and calibrated predictions. Tables~\ref{tab:supp_w0}, \ref{tab:supp_w1}, and~\ref{tab:supp_w2} provide all modality results across the three intervals. The restricted cohort and pseudo-event analyses are diagnostic: pseudo-events are sampled within eligible pre-transition periods and are not independent or exchangeable replications. Fine-grained common support is limited; relaxed tolerances increase support at the cost of contextual comparability.
+
+Table~\ref{tab:supp_support} and Fig.~\ref{fig:supp_wesad_common_support} show that, under the stricter matching requirements, no target decisions are supported at 15- or 30-s tolerances, compared with 78 of 90 at 240 s. Fig.~\ref{fig:supp_wesad_cohort_comparison} illustrates the sensitivity of clock and EDA discrimination to cohort construction.
+
+\begin{table*}[!t]\centering\caption{WESAD full-timeline results, 15--30 s.}\label{tab:supp_w0}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}\toprule
+method & Predictor & AUROC & AP & brier\\\midrule
+platt & clock & 0.540798 & 0.004161 & 0.002679\\
+platt & clock\_acc & 0.788384 & 0.038393 & 0.002994\\
+platt & clock\_acc\_ecg & 0.849982 & 0.072195 & 0.002990\\
+platt & clock\_acc\_eda & 0.848780 & 0.088816 & 0.002982\\
+platt & clock\_acc\_emg & 0.801687 & 0.052510 & 0.002992\\
+platt & clock\_acc\_multi & 0.930863 & 0.159591 & 0.002797\\
+platt & clock\_acc\_resp & 0.940837 & 0.067696 & 0.002984\\
+platt & clock\_acc\_temp & 0.790912 & 0.029921 & 0.002919\\
+platt & ecg & 0.825425 & 0.054306 & 0.002671\\
+platt & eda & 0.852554 & 0.085264 & 0.002730\\
+platt & emg & 0.755141 & 0.039191 & 0.002677\\
+platt & multimodal & 0.931374 & 0.110899 & 0.002661\\
+platt & prevalence & 0.500000 & 0.002686 & 0.002678\\
+platt & resp & 0.934074 & 0.057800 & 0.002679\\
+platt & temp & 0.691720 & 0.073319 & 0.002678\\
+raw & clock & 0.540798 & 0.004161 & 0.002679\\
+raw & clock\_acc & 0.788384 & 0.038393 & 0.002993\\
+raw & clock\_acc\_ecg & 0.849982 & 0.072195 & 0.002978\\
+raw & clock\_acc\_eda & 0.848780 & 0.088816 & 0.003035\\
+raw & clock\_acc\_emg & 0.801687 & 0.052510 & 0.003023\\
+raw & clock\_acc\_multi & 0.930863 & 0.159591 & 0.004499\\
+raw & clock\_acc\_resp & 0.940837 & 0.067696 & 0.003129\\
+raw & clock\_acc\_temp & 0.790912 & 0.029921 & 0.003465\\
+raw & ecg & 0.825425 & 0.054306 & 0.002672\\
+raw & eda & 0.852554 & 0.085264 & 0.002943\\
+raw & emg & 0.755141 & 0.039191 & 0.002934\\
+raw & multimodal & 0.931374 & 0.110899 & 0.004052\\
+raw & prevalence & 0.500000 & 0.002686 & 0.002678\\
+raw & resp & 0.934074 & 0.057800 & 0.002737\\
+raw & temp & 0.691720 & 0.073319 & 0.003142\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{WESAD full-timeline results, 30--60 s.}\label{tab:supp_w1}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}\toprule
+method & Predictor & AUROC & AP & brier\\\midrule
+platt & clock & 0.544953 & 0.007347 & 0.005343\\
+platt & clock\_acc & 0.635433 & 0.045486 & 0.005657\\
+platt & clock\_acc\_ecg & 0.738701 & 0.103092 & 0.005653\\
+platt & clock\_acc\_eda & 0.702641 & 0.065425 & 0.005530\\
+platt & clock\_acc\_emg & 0.772747 & 0.083461 & 0.005636\\
+platt & clock\_acc\_multi & 0.856885 & 0.171895 & 0.005363\\
+platt & clock\_acc\_resp & 0.797127 & 0.070781 & 0.005628\\
+platt & clock\_acc\_temp & 0.630432 & 0.041325 & 0.005401\\
+platt & ecg & 0.759390 & 0.028552 & 0.005329\\
+platt & eda & 0.776099 & 0.119399 & 0.005373\\
+platt & emg & 0.810623 & 0.071034 & 0.005329\\
+platt & multimodal & 0.874479 & 0.157905 & 0.005307\\
+platt & prevalence & 0.500000 & 0.005371 & 0.005342\\
+platt & resp & 0.809999 & 0.049553 & 0.005326\\
+platt & temp & 0.639228 & 0.038531 & 0.005342\\
+raw & clock & 0.544953 & 0.007347 & 0.005343\\
+raw & clock\_acc & 0.635433 & 0.045486 & 0.005659\\
+raw & clock\_acc\_ecg & 0.738701 & 0.103092 & 0.005636\\
+raw & clock\_acc\_eda & 0.702641 & 0.065425 & 0.005953\\
+raw & clock\_acc\_emg & 0.772747 & 0.083461 & 0.005826\\
+raw & clock\_acc\_multi & 0.856885 & 0.171895 & 0.007374\\
+raw & clock\_acc\_resp & 0.797127 & 0.070781 & 0.005655\\
+raw & clock\_acc\_temp & 0.630432 & 0.041325 & 0.005686\\
+raw & ecg & 0.759390 & 0.028552 & 0.005328\\
+raw & eda & 0.776099 & 0.119399 & 0.005811\\
+raw & emg & 0.810623 & 0.071034 & 0.005774\\
+raw & multimodal & 0.874479 & 0.157905 & 0.006729\\
+raw & prevalence & 0.500000 & 0.005371 & 0.005342\\
+raw & resp & 0.809999 & 0.049553 & 0.005330\\
+raw & temp & 0.639228 & 0.038531 & 0.005552\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{WESAD full-timeline results, 60--90 s.}\label{tab:supp_w2}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}\toprule
+method & Predictor & AUROC & AP & brier\\\midrule
+platt & clock & 0.550354 & 0.007448 & 0.005343\\
+platt & clock\_acc & 0.439075 & 0.006107 & 0.005347\\
+platt & clock\_acc\_ecg & 0.739938 & 0.025264 & 0.005329\\
+platt & clock\_acc\_eda & 0.448280 & 0.008404 & 0.005343\\
+platt & clock\_acc\_emg & 0.406209 & 0.005680 & 0.005345\\
+platt & clock\_acc\_multi & 0.763600 & 0.029385 & 0.005333\\
+platt & clock\_acc\_resp & 0.764858 & 0.028270 & 0.005324\\
+platt & clock\_acc\_temp & 0.574528 & 0.013364 & 0.005342\\
+platt & ecg & 0.775822 & 0.054339 & 0.005328\\
+platt & eda & 0.416742 & 0.005798 & 0.005343\\
+platt & emg & 0.365701 & 0.005578 & 0.005345\\
+platt & multimodal & 0.773126 & 0.028189 & 0.005334\\
+platt & prevalence & 0.500000 & 0.005371 & 0.005342\\
+platt & resp & 0.753110 & 0.047769 & 0.005330\\
+platt & temp & 0.521732 & 0.018812 & 0.005342\\
+raw & clock & 0.550354 & 0.007448 & 0.005343\\
+raw & clock\_acc & 0.555786 & 0.009396 & 0.005348\\
+raw & clock\_acc\_ecg & 0.739938 & 0.025264 & 0.005331\\
+raw & clock\_acc\_eda & 0.567823 & 0.011530 & 0.005362\\
+raw & clock\_acc\_emg & 0.542857 & 0.010773 & 0.005613\\
+raw & clock\_acc\_multi & 0.763600 & 0.029385 & 0.005960\\
+raw & clock\_acc\_resp & 0.764858 & 0.028270 & 0.005318\\
+raw & clock\_acc\_temp & 0.574528 & 0.013364 & 0.005393\\
+raw & ecg & 0.775822 & 0.054339 & 0.005330\\
+raw & eda & 0.574008 & 0.014341 & 0.005359\\
+raw & emg & 0.598915 & 0.020424 & 0.005555\\
+raw & multimodal & 0.773126 & 0.028189 & 0.005969\\
+raw & prevalence & 0.500000 & 0.005371 & 0.005342\\
+raw & resp & 0.753110 & 0.047769 & 0.005333\\
+raw & temp & 0.560769 & 0.019540 & 0.005369\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Empirical common support under alternative matching requirements.}\label{tab:supp_support}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+mode & Transition tol. & Clock tol. & Min. windows & Min. subjects & targets & supported\\\midrule
+joint & 15 & 15 & 1 & 1 & 90 & 2\\
+joint & 15 & 15 & 5 & 2 & 90 & 0\\
+joint & 30 & 30 & 1 & 1 & 90 & 14\\
+joint & 30 & 30 & 5 & 2 & 90 & 0\\
+joint & 60 & 60 & 1 & 1 & 90 & 51\\
+joint & 60 & 60 & 5 & 2 & 90 & 6\\
+joint & 120 & 120 & 1 & 1 & 90 & 66\\
+joint & 120 & 120 & 5 & 2 & 90 & 54\\
+joint & 240 & 240 & 1 & 1 & 90 & 89\\
+joint & 240 & 240 & 5 & 2 & 90 & 78\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Restricted-cohort and pseudo-event diagnostics}
+The restricted cohort contains 1,511 decisions, 90 positive decisions and 15 scheduled events. Clock-only AUROC is 1.000, compared with 0.5455 in the broader timeline analysis. The separate extended multimodal pipeline yields 0.5450 for clock-only prediction; these values refer to different evaluation populations and should not be merged. Across 30 pseudo-event configurations, clock discrimination remains perfect and mean EDA AUROC is approximately 0.641, compared with 0.648 for scheduled events. Pseudo-events are placed at least 90 s before the actual event in eligible pre-transition periods. They are diagnostic controls rather than independent randomized events.
+
+\subsection{Participant-level EDA contrasts}
+The final precursor audit uses 90 target decisions and 4,332 transition-decision records from 15 participants. Table~\ref{tab:supp_eda_contrasts} reports participant-paired contrasts against pseudo-controls. The sign tests assess directional consistency; the marginal bootstrap intervals describe mean contrasts. Slope and CUSUM remain significant after correction across the four displayed features. These findings do not establish stress specificity or account for the full historical feature search.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{WESAD F2.15: subject-paired physiological contrasts with 90-s pseudo-control exclusion.}
+\label{tab:supp_eda_contrasts}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+EDA feature & Positive subjects & Mean paired $\Delta$ & 95\% subject-bootstrap CI & Sign $p$ & Holm $p$ \\
+\midrule
+Level change & 8/15 & 0.023967 & [-0.019810, 0.078491] & 1.0000 & 1.0000 \\
+30-s slope & 13/15 & 0.003114 & [0.001521, 0.004899] & 0.00739 & 0.02954 \\
+Slope change & 12/15 & 0.003070 & [0.001050, 0.005446] & 0.03516 & 0.07031 \\
+CUSUM & 13/15 & 0.189565 & [0.088230, 0.320969] & 0.00739 & 0.02954 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\begin{minipage}{0.98\textwidth}\footnotesize Fifteen participants, 90 pre-onset target decisions, 4,332 causal ledger records. Holm adjustment covers the four listed features only, not the full exploratory analysis history. Source: F215\_final\_evidence\_summary.json.\end{minipage}
+\end{table*}
+
+\section{Extended SWELL-KW Evaluation}
+\label{sec:supp_s6}
+The first-task landmark avoids the deterministic complementary condition rule of the second task. The complete cohort is retained through training-only missing-value handling. Complete-case restrictions change participant composition and are sensitivity analyses, not independent replications. Tables~\ref{tab:supp_l0}, \ref{tab:supp_l1}, and~\ref{tab:supp_l2} report landmark performance for the first task. The HR representation analysis compares absolute and relative features; its two alignment-specific permutation p-values are 0.038 and 0.042 (Holm-adjusted 0.076 each). Neither establishes significance after correction.
+
+Table~\ref{tab:supp_hr} compares HR representations under grouped cross-validation and LOSO; absolute HR achieves higher AUROC than relative HR in both designs. Fig.~\ref{fig:supp_swell_replay_discrimination} illustrates the strong discrimination of clock-based predictors across the estimable replay settings.
+
+\begin{table*}[!t]\centering\caption{SWELL-KW first-task landmark sensitivity, 3 minute positions.}\label{tab:supp_l0}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+cohort & Predictor & participants & AUROC & AP & BA & brier\\\midrule
+ALL50 & cardiac & 25 & 0.5962 & 0.6036 & 0.6314 & 0.2626\\
+ALL50 & hr & 25 & 0.7436 & 0.7307 & 0.7147 & 0.2129\\
+ALL50 & multi & 25 & 0.5897 & 0.6426 & 0.6346 & 0.2894\\
+ALL50 & rmssd & 25 & 0.0833 & 0.3368 & 0.2308 & 0.3541\\
+ALL50 & scl & 25 & 0.5128 & 0.5553 & 0.3974 & 0.2691\\
+COMMON & cardiac & 16 & 0.7031 & 0.7708 & 0.6875 & 0.2449\\
+COMMON & hr & 16 & 0.8594 & 0.9139 & 0.8125 & 0.1631\\
+COMMON & multi & 16 & 0.5469 & 0.6587 & 0.6250 & 0.3143\\
+COMMON & rmssd & 16 & 0.1562 & 0.3702 & 0.3125 & 0.3700\\
+COMMON & scl & 16 & 0.3281 & 0.4293 & 0.3750 & 0.3160\\
+COMPLETE & cardiac & 11 & 0.6071 & 0.7882 & 0.6071 & 0.2536\\
+COMPLETE & hr & 11 & 0.5714 & 0.7552 & 0.3571 & 0.2788\\
+COMPLETE & multi & 11 & 0.5000 & 0.7191 & 0.5357 & 0.3535\\
+COMPLETE & rmssd & 11 & 0.7500 & 0.7546 & 0.8750 & 0.1757\\
+COMPLETE & scl & 11 & 0.0000 & 0.4648 & 0.4286 & 0.3694\\
+SCL & cardiac & 23 & 0.5758 & 0.5914 & 0.6439 & 0.2668\\
+SCL & hr & 23 & 0.7348 & 0.7215 & 0.7348 & 0.2148\\
+SCL & multi & 23 & 0.5455 & 0.6284 & 0.6023 & 0.2972\\
+SCL & rmssd & 23 & 0.0379 & 0.3176 & 0.0833 & 0.3648\\
+SCL & scl & 23 & 0.5076 & 0.5583 & 0.4318 & 0.2716\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW first-task landmark sensitivity, 5 minute positions.}\label{tab:supp_l1}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+cohort & Predictor & participants & AUROC & AP & BA & brier\\\midrule
+ALL50 & cardiac & 25 & 0.5705 & 0.5378 & 0.6378 & 0.3055\\
+ALL50 & hr & 25 & 0.6795 & 0.6363 & 0.5929 & 0.2374\\
+ALL50 & multi & 25 & 0.5449 & 0.5382 & 0.5192 & 0.3141\\
+ALL50 & rmssd & 25 & 0.3077 & 0.4053 & 0.2756 & 0.3341\\
+ALL50 & scl & 25 & 0.2885 & 0.3789 & 0.2756 & 0.2910\\
+COMMON & cardiac & 17 & 0.4722 & 0.4834 & 0.4653 & 0.3624\\
+COMMON & hr & 17 & 0.6111 & 0.5541 & 0.5833 & 0.2594\\
+COMMON & multi & 17 & 0.4167 & 0.4451 & 0.4722 & 0.3960\\
+COMMON & rmssd & 17 & 0.1111 & 0.3339 & 0.2847 & 0.3934\\
+COMMON & scl & 17 & 0.0000 & 0.3131 & 0.2222 & 0.3193\\
+COMPLETE & cardiac & 10 & 0.9167 & 0.9583 & 0.7500 & 0.1372\\
+COMPLETE & hr & 10 & 0.7917 & 0.8556 & 0.7917 & 0.1750\\
+COMPLETE & multi & 10 & 0.6250 & 0.7885 & 0.5833 & 0.2524\\
+COMPLETE & rmssd & 10 & 0.7500 & 0.8417 & 0.6667 & 0.1961\\
+COMPLETE & scl & 10 & 0.0000 & 0.4362 & 0.3333 & 0.4119\\
+SCL & cardiac & 23 & 0.5076 & 0.5092 & 0.4811 & 0.3247\\
+SCL & hr & 23 & 0.6288 & 0.5983 & 0.4773 & 0.2464\\
+SCL & multi & 23 & 0.5076 & 0.5236 & 0.4773 & 0.3346\\
+SCL & rmssd & 23 & 0.2045 & 0.3788 & 0.4659 & 0.3582\\
+SCL & scl & 23 & 0.2879 & 0.3795 & 0.2992 & 0.2948\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW first-task landmark sensitivity, 6 minute positions.}\label{tab:supp_l2}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+cohort & Predictor & participants & AUROC & AP & BA & brier\\\midrule
+ALL50 & cardiac & 25 & 0.5962 & 0.5825 & 0.5128 & 0.2818\\
+ALL50 & hr & 25 & 0.6859 & 0.6705 & 0.6763 & 0.2280\\
+ALL50 & multi & 25 & 0.6154 & 0.6159 & 0.5962 & 0.2680\\
+ALL50 & rmssd & 25 & 0.0000 & 0.3157 & 0.0000 & 0.3728\\
+ALL50 & scl & 25 & 0.3590 & 0.4035 & 0.3942 & 0.2795\\
+COMMON & cardiac & 17 & 0.6528 & 0.6458 & 0.5833 & 0.2595\\
+COMMON & hr & 17 & 0.6667 & 0.6536 & 0.6458 & 0.2452\\
+COMMON & multi & 17 & 0.5833 & 0.5350 & 0.5833 & 0.2841\\
+COMMON & rmssd & 17 & 0.0972 & 0.3307 & 0.1736 & 0.3573\\
+COMMON & scl & 17 & 0.0833 & 0.3279 & 0.2778 & 0.3000\\
+COMPLETE & cardiac & 10 & 0.6667 & 0.8069 & 0.5833 & 0.2462\\
+COMPLETE & hr & 10 & 0.7500 & 0.8552 & 0.6667 & 0.1987\\
+COMPLETE & multi & 10 & 0.5417 & 0.7181 & 0.4583 & 0.3346\\
+COMPLETE & rmssd & 10 & 0.5833 & 0.7403 & 0.4167 & 0.2820\\
+COMPLETE & scl & 10 & 0.0000 & 0.4362 & 0.3333 & 0.4153\\
+SCL & cardiac & 23 & 0.6742 & 0.6615 & 0.6477 & 0.2430\\
+SCL & hr & 23 & 0.6742 & 0.6813 & 0.6477 & 0.2343\\
+SCL & multi & 23 & 0.6591 & 0.6049 & 0.6932 & 0.2396\\
+SCL & rmssd & 23 & 0.1364 & 0.3415 & 0.1288 & 0.3310\\
+SCL & scl & 23 & 0.3864 & 0.4159 & 0.4280 & 0.2821\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Six-position HR representation sensitivity; means across available repetitions.}\label{tab:supp_hr}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}\toprule
+method & Predictor & AUROC & AP & brier\\\midrule
+kfold & HR\_change & 0.4710 & 0.5604 & 0.2753\\
+kfold & HR\_mean & 0.7383 & 0.6919 & 0.2032\\
+kfold & HR\_slope & 0.3197 & 0.4150 & 0.2876\\
+kfold & HR\_std & 0.5027 & 0.5058 & 0.2645\\
+kfold & absolute & 0.7383 & 0.6919 & 0.2032\\
+kfold & fixed & 0.5000 & 0.4800 & 0.2500\\
+kfold & hr & 0.7002 & 0.6992 & 0.2251\\
+kfold & missing & 0.3917 & 0.4360 & 0.3024\\
+kfold & missing\_hr & 0.6415 & 0.6677 & 0.2545\\
+kfold & multi & 0.6026 & 0.6097 & 0.2753\\
+kfold & relative & 0.4530 & 0.4838 & 0.3049\\
+loso & HR\_change & 0.4038 & 0.4863 & 0.2868\\
+loso & HR\_mean & 0.6859 & 0.6684 & 0.2140\\
+loso & HR\_slope & 0.0000 & 0.3318 & 0.3022\\
+loso & HR\_std & 0.3782 & 0.4522 & 0.2804\\
+loso & absolute & 0.6859 & 0.6684 & 0.2140\\
+loso & fixed & 0.5000 & 0.4800 & 0.2500\\
+loso & hr & 0.6859 & 0.6705 & 0.2280\\
+loso & missing & 0.3013 & 0.4245 & 0.3205\\
+loso & missing\_hr & 0.6346 & 0.6613 & 0.2670\\
+loso & multi & 0.6154 & 0.6159 & 0.2680\\
+loso & relative & 0.4038 & 0.4557 & 0.3179\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Condition history and replay discrimination}
+The SCL-eligible condition-history analysis retains 47 transitions from 24 participants. History alone achieves AUROC 0.8804, compared with 0.6123 for SCL alone; combining history and SCL yields 0.9040 with BS changing from 0.122164 to 0.121947. SCL AUROC differs between interruption-first (0.5208) and time-pressure-first (0.7045) groups. These descriptive differences do not identify a causal order effect. The second task is determined by the first task identity, restricting common support.
+
+Replay uses 2,657 uniquely aligned physiological records among 3,140 annotated records and 2,620 decision opportunities per scenario. The assumed delays are not verified acquisition latencies. Table~\ref{tab:supp_replay_auc} reports all seven predictors for the five estimable lag--horizon settings. Below-chance pooled LOSO AUROC for prevalence can arise because held-out positive and negative participants induce different training class proportions. For physiological predictors, low AUROC indicates poor observed ranking; its cause is not established by these results alone.
+\begin{table*}[t]\centering\caption{SWELL-KW pooled replay AUROC. L and H denote lag and horizon in minutes.}\label{tab:supp_replay_auc}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Predictor & L1 H2 & L1 H3 & L2 H1 & L2 H2 & L2 H3 \\
+
+\midrule
+clock & 0.8876 & 0.9060 & 0.8886 & 0.9069 & 0.9211 \\
+Clock + HR & 0.8973 & 0.9142 & 0.8935 & 0.9133 & 0.9210 \\
+Clock + Multi. & 0.8777 & 0.9098 & 0.8724 & 0.9095 & 0.9207 \\
+hr & 0.5374 & 0.5810 & 0.5006 & 0.5724 & 0.5470 \\
+missing & 0.5716 & 0.5441 & 0.5706 & 0.5480 & 0.5178 \\
+multi & 0.4385 & 0.5589 & 0.3736 & 0.5579 & 0.5537 \\
+prevalence & 0.3032 & 0.3793 & 0.3102 & 0.3830 & 0.4090 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\section{Incremental Physiological Utility}
+\label{sec:supp_s7}
+Paired Brier differences are averaged with equal participant weights. Marginal 95\% bootstrap intervals use fixed out-of-fold predictions; Wilcoxon signed-rank tests and Holm correction apply to the original comparison families. These intervals do not include full model-refitting uncertainty. WESAD improvements are relative to clock plus acceleration; SWELL-KW replay improvements are relative to clock alone. A positive effect is not evidence of physiological specificity. The experiments were developed sequentially, so within-family correction does not cover the full historical search.
+
+Table~\ref{tab:supp_wi} and Fig.~\ref{fig:supp_wesad_incremental_utility} summarize the calibrated WESAD effects at 30--60 s. Table~\ref{tab:supp_si} and Fig.~\ref{fig:supp_swell_incremental_utility} report the corresponding SWELL-KW replay comparisons, for which no Holm-adjusted test reaches significance.
+
+\begin{table*}[!t]\centering\caption{WESAD primary calibrated incremental effects.}\label{tab:supp_wi}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrr}\toprule
+augmented & $\Delta$BS & CI lower & CI upper & p & holm\_p\\\midrule
+clock\_acc\_ecg & 0.00000451 & 0.00000039 & 0.00000828 & 0.04125977 & 0.94897461\\
+clock\_acc\_resp & 0.00002878 & 0.00000897 & 0.00005980 & 0.00085449 & 0.02819824\\
+clock\_acc\_temp & 0.00025667 & -0.00000009 & 0.00076972 & 0.25238037 & 1.00000000\\
+clock\_acc\_emg & 0.00002099 & 0.00000515 & 0.00004621 & 0.00030518 & 0.01037598\\
+clock\_acc\_eda & 0.00012693 & 0.00000050 & 0.00037921 & 0.00152588 & 0.04882812\\
+clock\_acc\_multi & 0.00029447 & 0.00001561 & 0.00082913 & 0.00335693 & 0.10406494\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay incremental effects.}\label{tab:supp_si}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrrr}\toprule
+lag & horizon & Predictor & participants & $\Delta$BS & CI lower & CI upper & p & holm\\\midrule
+1 & 2 & clock\_hr & 25 & 0.00007898 & -0.00016412 & 0.00032719 & 0.54240435 & 1.00000000\\
+1 & 2 & clock\_multi & 25 & -0.00002021 & -0.00020883 & 0.00016279 & 0.93680286 & 1.00000000\\
+1 & 3 & clock\_hr & 25 & 0.00060321 & -0.00007742 & 0.00130816 & 0.11993378 & 1.00000000\\
+1 & 3 & clock\_multi & 25 & 0.00072637 & 0.00000551 & 0.00150555 & 0.11993378 & 1.00000000\\
+2 & 1 & clock\_hr & 25 & 0.00005157 & -0.00011156 & 0.00021966 & 0.59649986 & 1.00000000\\
+2 & 1 & clock\_multi & 25 & -0.00001294 & -0.00016472 & 0.00013273 & 0.91580325 & 1.00000000\\
+2 & 2 & clock\_hr & 25 & 0.00047234 & -0.00010817 & 0.00107283 & 0.15633821 & 1.00000000\\
+2 & 2 & clock\_multi & 25 & 0.00068058 & 0.00002727 & 0.00137260 & 0.10139740 & 1.00000000\\
+2 & 3 & clock\_hr & 25 & 0.00005492 & -0.00058307 & 0.00059518 & 0.39571136 & 1.00000000\\
+2 & 3 & clock\_multi & 25 & 0.00037180 & -0.00071163 & 0.00142512 & 0.44183737 & 1.00000000\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Statistical interpretation}
+The WESAD primary calibrated effects are evaluated within a family of 36 comparisons; respiration, EMG and EDA retain adjusted significance. The multimodal effect is larger on average but does not retain significance. The clock-plus-acceleration reference has worse BS than prevalence, so improvement over that reference does not necessarily imply improvement over prevalence. In SWELL-KW, two marginal bootstrap intervals exclude zero, yet none of the ten Wilcoxon comparisons remains significant after Holm adjustment. Bootstrap intervals for mean differences and signed-rank tests address different statistical summaries; the intervals are not multiplicity-adjusted. Non-significance does not establish equivalence or absence of physiological information.
+
+\section{Early-Warning Utility and Alarm Reliability}
+\label{sec:supp_s8}
+Thresholds are selected on training participants under nominal budgets of 0.5, 1, 2 and 4 non-target alarms per exposure hour. The extended WESAD replay uses a 60-s refractory period and counts all non-target alarms; SWELL-KW uses 120 s with block resets. The historical restricted WESAD evaluation instead counts eligible early false alarms and is not directly comparable. SWELL-KW exposure is the number of available decisions divided by 60, not verified continuous monitoring time. Lag1 H1 is not estimable because only one participant contributes a positive decision. Overall sensitivity uses all 73 scheduled replay events; conditional sensitivity uses only eligible events. Descriptive maxima across models are not independently selected performance estimates.
+
+Table~\ref{tab:supp_coverage} reports temporal opportunity coverage. Table~\ref{tab:supp_wa} and Fig.~\ref{fig:supp_wesad_alarm_utility} summarize WESAD operating points. Tables~\ref{tab:supp_sa0}, \ref{tab:supp_sa1}, \ref{tab:supp_sa2}, \ref{tab:supp_sa3}, and~\ref{tab:supp_sa4} provide SWELL-KW operating points for lag--horizon pairs (1,2), (1,3), (2,1), (2,2), and (2,3) min, respectively. Fig.~\ref{fig:supp_swell_alarm_utility} compares descriptive maximum overall and conditional sensitivity at budget 4, highlighting the effect of limited observation opportunities.
+
+\begin{table*}[!t]\centering\caption{SWELL-KW temporal opportunity coverage.}\label{tab:supp_coverage}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrrrr}\toprule
+lag & horizon & opportunities & positives & Positive participants & events & eligible & coverage & estimable\\\midrule
+1 & 1 & 2620 & 1 & 1 & 73 & 1 & 0.0137 & False\\
+1 & 2 & 2620 & 30 & 19 & 73 & 29 & 0.3973 & True\\
+1 & 3 & 2620 & 79 & 25 & 73 & 49 & 0.6712 & True\\
+2 & 1 & 2620 & 29 & 19 & 73 & 29 & 0.3973 & True\\
+2 & 2 & 2620 & 78 & 25 & 73 & 49 & 0.6712 & True\\
+2 & 3 & 2620 & 136 & 25 & 73 & 58 & 0.7945 & True\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{WESAD primary calibrated alarm operating points.}\label{tab:supp_wa}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Alarm rate & sensitivity\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock & 2.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock & 4.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc & 2.0000 & 0 & 10 & 0.4260 & 0.0000\\
+clock\_acc & 4.0000 & 0 & 23 & 0.9798 & 0.0000\\
+clock\_acc\_ecg & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_ecg & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_ecg & 2.0000 & 0 & 13 & 0.5538 & 0.0000\\
+clock\_acc\_ecg & 4.0000 & 0 & 45 & 1.9169 & 0.0000\\
+clock\_acc\_eda & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_eda & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_eda & 2.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_eda & 4.0000 & 0 & 45 & 1.9169 & 0.0000\\
+clock\_acc\_emg & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_emg & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_emg & 2.0000 & 0 & 17 & 0.7242 & 0.0000\\
+clock\_acc\_emg & 4.0000 & 1 & 57 & 2.4281 & 0.0667\\
+clock\_acc\_multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_multi & 2.0000 & 1 & 11 & 0.4686 & 0.0667\\
+clock\_acc\_multi & 4.0000 & 1 & 29 & 1.2354 & 0.0667\\
+clock\_acc\_resp & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_resp & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_resp & 2.0000 & 0 & 13 & 0.5538 & 0.0000\\
+clock\_acc\_resp & 4.0000 & 1 & 50 & 2.1299 & 0.0667\\
+clock\_acc\_temp & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_temp & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+clock\_acc\_temp & 2.0000 & 0 & 7 & 0.2982 & 0.0000\\
+clock\_acc\_temp & 4.0000 & 0 & 13 & 0.5538 & 0.0000\\
+ecg & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+ecg & 1.0000 & 0 & 4 & 0.1704 & 0.0000\\
+ecg & 2.0000 & 0 & 17 & 0.7242 & 0.0000\\
+ecg & 4.0000 & 2 & 89 & 3.7913 & 0.1333\\
+eda & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+eda & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+eda & 2.0000 & 0 & 5 & 0.2130 & 0.0000\\
+eda & 4.0000 & 1 & 69 & 2.9393 & 0.0667\\
+emg & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+emg & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+emg & 2.0000 & 1 & 27 & 1.1502 & 0.0667\\
+emg & 4.0000 & 1 & 68 & 2.8967 & 0.0667\\
+multimodal & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+multimodal & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+multimodal & 2.0000 & 1 & 11 & 0.4686 & 0.0667\\
+multimodal & 4.0000 & 2 & 27 & 1.1502 & 0.1333\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000\\
+resp & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+resp & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+resp & 2.0000 & 1 & 16 & 0.6816 & 0.0667\\
+resp & 4.0000 & 2 & 31 & 1.3206 & 0.1333\\
+temp & 0.5000 & 0 & 0 & 0.0000 & 0.0000\\
+temp & 1.0000 & 0 & 0 & 0.0000 & 0.0000\\
+temp & 2.0000 & 1 & 5 & 0.2130 & 0.0667\\
+temp & 4.0000 & 1 & 32 & 1.3632 & 0.0667\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay alarm operating points, lag 1, horizon 2 min.}\label{tab:supp_sa0}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Rate & Overall & Conditional\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 4.0000 & 0 & 138 & 3.1603 & 0.0000 & 0.0000\\
+clock\_hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 2.0000 & 3 & 79 & 1.8092 & 0.0411 & 0.1034\\
+clock\_hr & 4.0000 & 3 & 123 & 2.8168 & 0.0411 & 0.1034\\
+clock\_multi & 0.5000 & 0 & 1 & 0.0229 & 0.0000 & 0.0000\\
+clock\_multi & 1.0000 & 0 & 1 & 0.0229 & 0.0000 & 0.0000\\
+clock\_multi & 2.0000 & 5 & 80 & 1.8321 & 0.0685 & 0.1724\\
+clock\_multi & 4.0000 & 5 & 121 & 2.7710 & 0.0685 & 0.1724\\
+hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 4.0000 & 4 & 161 & 3.6870 & 0.0548 & 0.1379\\
+missing & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 2.0000 & 0 & 8 & 0.1832 & 0.0000 & 0.0000\\
+multi & 4.0000 & 2 & 96 & 2.1985 & 0.0274 & 0.0690\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay alarm operating points, lag 1, horizon 3 min.}\label{tab:supp_sa1}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Rate & Overall & Conditional\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 2.0000 & 2 & 68 & 1.5573 & 0.0274 & 0.0408\\
+clock & 4.0000 & 13 & 131 & 3.0000 & 0.1781 & 0.2653\\
+clock\_hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 2.0000 & 11 & 78 & 1.7863 & 0.1507 & 0.2245\\
+clock\_hr & 4.0000 & 23 & 130 & 2.9771 & 0.3151 & 0.4694\\
+clock\_multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 2.0000 & 8 & 79 & 1.8092 & 0.1096 & 0.1633\\
+clock\_multi & 4.0000 & 23 & 137 & 3.1374 & 0.3151 & 0.4694\\
+hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 2.0000 & 0 & 28 & 0.6412 & 0.0000 & 0.0000\\
+hr & 4.0000 & 10 & 179 & 4.0992 & 0.1370 & 0.2041\\
+missing & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 2.0000 & 1 & 59 & 1.3511 & 0.0137 & 0.0204\\
+multi & 4.0000 & 7 & 128 & 2.9313 & 0.0959 & 0.1429\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay alarm operating points, lag 2, horizon 1 min.}\label{tab:supp_sa2}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Rate & Overall & Conditional\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 4.0000 & 0 & 136 & 3.1145 & 0.0000 & 0.0000\\
+clock\_hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 2.0000 & 1 & 62 & 1.4198 & 0.0137 & 0.0345\\
+clock\_hr & 4.0000 & 5 & 147 & 3.3664 & 0.0685 & 0.1724\\
+clock\_multi & 0.5000 & 0 & 1 & 0.0229 & 0.0000 & 0.0000\\
+clock\_multi & 1.0000 & 0 & 1 & 0.0229 & 0.0000 & 0.0000\\
+clock\_multi & 2.0000 & 3 & 74 & 1.6947 & 0.0411 & 0.1034\\
+clock\_multi & 4.0000 & 3 & 124 & 2.8397 & 0.0411 & 0.1034\\
+hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 4.0000 & 4 & 136 & 3.1145 & 0.0548 & 0.1379\\
+missing & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 2.0000 & 0 & 7 & 0.1603 & 0.0000 & 0.0000\\
+multi & 4.0000 & 0 & 104 & 2.3817 & 0.0000 & 0.0000\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay alarm operating points, lag 2, horizon 2 min.}\label{tab:supp_sa3}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Rate & Overall & Conditional\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 2.0000 & 3 & 70 & 1.6031 & 0.0411 & 0.0612\\
+clock & 4.0000 & 13 & 131 & 3.0000 & 0.1781 & 0.2653\\
+clock\_hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 2.0000 & 8 & 76 & 1.7405 & 0.1096 & 0.1633\\
+clock\_hr & 4.0000 & 24 & 130 & 2.9771 & 0.3288 & 0.4898\\
+clock\_multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 2.0000 & 8 & 79 & 1.8092 & 0.1096 & 0.1633\\
+clock\_multi & 4.0000 & 21 & 134 & 3.0687 & 0.2877 & 0.4286\\
+hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 2.0000 & 1 & 25 & 0.5725 & 0.0137 & 0.0204\\
+hr & 4.0000 & 7 & 173 & 3.9618 & 0.0959 & 0.1429\\
+missing & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 4.0000 & 2 & 14 & 0.3206 & 0.0274 & 0.0408\\
+multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 2.0000 & 1 & 62 & 1.4198 & 0.0137 & 0.0204\\
+multi & 4.0000 & 6 & 127 & 2.9084 & 0.0822 & 0.1224\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{SWELL-KW replay alarm operating points, lag 2, horizon 3 min.}\label{tab:supp_sa4}\scriptsize\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}\toprule
+Predictor & budget & Detected & Non-target & Rate & Overall & Conditional\\\midrule
+clock & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock & 2.0000 & 0 & 69 & 1.5802 & 0.0000 & 0.0000\\
+clock & 4.0000 & 45 & 162 & 3.7099 & 0.6164 & 0.7759\\
+clock\_hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_hr & 2.0000 & 6 & 70 & 1.6031 & 0.0822 & 0.1034\\
+clock\_hr & 4.0000 & 44 & 166 & 3.8015 & 0.6027 & 0.7586\\
+clock\_multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+clock\_multi & 2.0000 & 8 & 69 & 1.5802 & 0.1096 & 0.1379\\
+clock\_multi & 4.0000 & 47 & 168 & 3.8473 & 0.6438 & 0.8103\\
+hr & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+hr & 2.0000 & 4 & 68 & 1.5573 & 0.0548 & 0.0690\\
+hr & 4.0000 & 8 & 150 & 3.4351 & 0.1096 & 0.1379\\
+missing & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+missing & 4.0000 & 6 & 63 & 1.4427 & 0.0822 & 0.1034\\
+multi & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+multi & 2.0000 & 2 & 52 & 1.1908 & 0.0274 & 0.0345\\
+multi & 4.0000 & 5 & 112 & 2.5649 & 0.0685 & 0.0862\\
+prevalence & 0.5000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 1.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 2.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+prevalence & 4.0000 & 0 & 0 & 0.0000 & 0.0000 & 0.0000\\
+\bottomrule\end{tabular}\end{table*}
+
+\subsection{Warning definitions and operating constraints}
+A warning is a computational decision generated when the predicted probability reaches a selected threshold, subject to the refractory period. The first warning within a target interval counts as a detected event; other warnings are non-target alarms under the extended replay definition. This is a label-based definition, not a clinical determination that stress is absent. Thresholds maximize validation event detections subject to $A\leq bH$, where $A$ is the number of non-target alarms, $b$ is the nominal rate and $H$ is exposure. Ties favor fewer non-target alarms and then higher thresholds. Held-out rates need not satisfy the training constraint.
+
+Let $E$ be the number of scheduled events, $E_{\mathrm{eligible}}$ the number with at least one target decision opportunity, and $D$ the number detected. Coverage is $E_{\mathrm{eligible}}/E$, overall sensitivity is $D/E$, and conditional sensitivity is $D/E_{\mathrm{eligible}}$ when defined. WESAD exposure is decision count times 5/3600 hours; SWELL-KW exposure is decision count divided by 60 opportunity-equivalent hours. These denominators are not interchangeable measures of verified continuous monitoring.
+
+In the primary WESAD and estimable SWELL-KW replay settings, no scheduled events are detected at nominal budgets 0.5 or 1. At budget 4, WESAD detects at most 2 of 15 events, whereas SWELL-KW Lag2 H3 detects 45 of 73 with clock alone and 47 of 73 with clock plus multimodal physiology. The latter comparison adds six non-target alarms (162 versus 168). These are descriptive operating points, not proof of superior physiological early warning.
+
+\section{Statistical Inference, Reproducibility and Cross-Dataset Synthesis}
+\label{sec:supp_s9}
+The numerical audit reconstructed 10,290 WESAD and 6,246 SWELL-KW prediction metric configurations, 2,540 synthetic replicate summaries, 957 historical bootstrap comparisons and 456 historical Wilcoxon/Holm comparisons. Held-out alarm replay covered 27,140 configurations, including 960 historical restricted-cohort configurations. In the extended replay, 392/17,280 and 243/5,400 WESAD configurations violated their held-out nominal budgets; the corresponding SWELL-KW counts were 113/1,400 and 186/2,100. These repeated configurations are descriptive, not independent trials. Saved WESAD validation counts satisfied the budgets, but validation scores and threshold optimization were not independently reconstructed. SWELL-KW validation counts were not available in the audited alarm tables. The audit verifies archived predictions and calculations, not complete raw-data retraining or prospective stress-onset validity.
+
+Table~\ref{tab:cross_dataset_synthesis} integrates the principal findings across the two datasets, distinguishing discrimination, incremental utility, identifiability, and early-warning reliability.
+
+\subsection{Scope of the audit and limitations}
+The audit checks archived predictions, metric aggregation, paired comparisons and held-out warning counts. It does not independently reconstruct every calibration fit, threshold optimization or raw-data training run. The sequential development of the experiments makes the findings exploratory beyond the stated comparison families. Neither dataset independently annotates physiological stress onset. Consequently, the cross-dataset synthesis below concerns scheduled experimental events and does not pool performance across distinct tasks or exposure definitions.
+
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset synthesis of the principal experimental findings.}
+\label{tab:cross_dataset_synthesis}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.16\textwidth}p{0.24\textwidth}p{0.24\textwidth}p{0.29\textwidth}}
+\toprule
+Evaluation dimension & WESAD & SWELL-KW & Scientific implication \\
+\midrule
+Protocol predictability & Clock AUROC 1.000 in restricted cohort & Clock AUROC up to 0.9211; deterministic condition history & Protocol information can explain substantial anticipatory performance. \\
+Physiological discrimination & Multimodal AUROC 0.8745 at 30--60 s & HR AUROC 0.6859 for first-task prediction & Physiological observations contain information associated with upcoming experimental events. \\
+Physiological precursors & Positive EDA slope and CUSUM contrasts & Suggestive absolute HR contribution & Associations depend on representation and experimental context. \\
+Incremental utility & Significant improvements for selected calibrated modalities & No significant replay improvements after Holm correction & Incremental utility is conditional rather than universal. \\
+Protocol common support & Limited under fine-grained temporal matching & Deterministic second-task identity given history & Protocol structure constrains physiological identifiability. \\
+Temporal feasibility & Dense decision grid around scheduled events & Opportunity coverage 1.37\%--79.45\% & Observation availability constrains event detectability. \\
+Early-warning utility & No detections at nominal budgets 0.5 or 1 in primary replay & No detections at these budgets in estimable replay settings & Discrimination does not guarantee reliable warnings. \\
+Stress-onset validity & Independent onset annotation unavailable & Independent onset annotation unavailable & Prospective physiological stress forecasting remains unvalidated. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Additional Figures}
+\label{sec:supp_s10}
+The following individual figures complement the consolidated figures in the main manuscript. Marginal intervals are not simultaneous confidence intervals. Alarm operating points are discrete; connecting segments are visual guides. The SWELL-KW alarm summary uses descriptive maxima across models.
+
+% Requires \usepackage{graphicx}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/synthetic_architecture.pdf}
+  \caption{Mean incremental Brier improvement across six architectures and selected synthetic configurations. $q$ denotes protocol dependence and $a$ target-related signal strength.}
+  \label{fig:supp_synthetic_architecture}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/wesad_cohort_comparison.pdf}
+  \caption{Participant-macro AUROC of clock-only and EDA-only predictors across WESAD evaluation cohorts.}
+  \label{fig:supp_wesad_cohort_comparison}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/swell_replay_discrimination.pdf}
+  \caption{Pooled out-of-fold AUROC across estimable SWELL-KW replay configurations. L and H denote lag and horizon in minutes.}
+  \label{fig:supp_swell_replay_discrimination}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/wesad_common_support.pdf}
+  \caption{WESAD empirical common support under joint temporal tolerances and alternative minimum control-window and participant requirements. Denominator: 90 target decisions.}
+  \label{fig:supp_wesad_common_support}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/wesad_incremental_utility.pdf}
+  \caption{WESAD calibrated 30--60-s incremental Brier improvements relative to clock plus acceleration. Marginal 95\% bootstrap intervals; filled circles indicate Holm-adjusted $p<0.05$.}
+  \label{fig:supp_wesad_incremental_utility}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/swell_incremental_utility.pdf}
+  \caption{SWELL-KW incremental Brier improvements relative to clock alone. Marginal 95\% bootstrap intervals; none of the comparisons is significant after Holm correction. L and H denote lag and horizon in minutes.}
+  \label{fig:supp_swell_incremental_utility}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/wesad_alarm_utility.pdf}
+  \caption{WESAD calibrated 30--60-s event sensitivity versus achieved non-target alarm rates at training-selected operating points.}
+  \label{fig:supp_wesad_alarm_utility}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/swell_alarm_utility.pdf}
+  \caption{SWELL-KW descriptive maximum overall and conditional event sensitivity across models at nominal budget 4 per opportunity-equivalent hour. L and H denote lag and horizon in minutes. Lag1 H1 is not estimable.}
+  \label{fig:supp_swell_alarm_utility}
+\end{figure}
+
